@@ -3,6 +3,7 @@ require("dotenv").config({ path: "./.env" });
 const app = require("./src/app");
 const sequelize = require("./src/db")
 require("./src/models/issues")
+require("./src/models/users")
 
 const PORT = process.env.PORT || 4000;
 const HOST = "127.0.0.1";
