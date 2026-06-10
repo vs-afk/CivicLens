@@ -1,10 +1,26 @@
-require("dotenv").config({ path: "./civiclens/backend/.env"})
+require("dotenv").config({ path: "./.env" });
 
-const app = require("./src/app")
+const app = require("./src/app");
+const sequelize = require("./src/db")
+require("./src/models/issues")
+
 const PORT = process.env.PORT || 4000;
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = "127.0.0.1";
 
-app.listen(PORT,HOST, () => {
-    console.log(`[server] listening on ${HOST}:${PORT}`)
-})
+const startServer = async () => {
+    try {
+        await sequelize.authenticate();
+        console.log("[database] connected");
 
+        await sequelize.sync();
+        console.log("[database] synced");
+
+        app.listen(PORT, HOST, () => {
+            console.log(`[server] listening on ${HOST}:${PORT}`);
+        });
+    } catch (error) {
+        console.error("[startup error]", error);
+    }
+};
+
+startServer();

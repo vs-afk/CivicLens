@@ -1,5 +1,7 @@
+// file: src/models/issues.js
+
 const { DataTypes } = require("sequelize");
-const sequelize = require("../config/database");
+const sequelize = require("../db");
 
 const Issue = sequelize.define("Issue", {
     title: {
@@ -20,7 +22,8 @@ const Issue = sequelize.define("Issue", {
     votes: {
         type: DataTypes.INTEGER,
         defaultValue: 0
-    }
+    },
+
 });
 
 module.exports = Issue;

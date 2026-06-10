@@ -1,83 +1,113 @@
-let issues = [];
+const Issue = require("./models/issues");
 
-const getAllIssues = (req, res) => {
-    res.status(200).json(issues);
-};
+const getAllIssues = async (req, res) => {
+    try {
+        const issues = await Issue.findAll();
 
-const getIssueById = (req, res) => {
-    const id = Number(req.params.id);
-
-    const issue = issues.find((issue) => issue.id === id);
-
-    if (!issue) {
-        return res.status(404).json({
-            message: "Issue not found"
+        res.status(200).json(issues);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to get issues"
         });
     }
-
-    res.status(200).json(issue);
 };
 
-const createIssue = (req, res) => {
-    const { title, description, category, status } = req.body;
+const getIssueById = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
 
-    if (!title || !description) {
-        return res.status(400).json({
-            message: "Title and description are required"
+        const issue = await Issue.findByPk(id);
+
+        if (!issue) {
+            return res.status(404).json({
+                message: "Issue not found"
+            });
+        }
+
+        res.status(200).json(issue);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to get issue"
         });
     }
-
-    const newIssue = {
-        id: issues.length + 1,
-        title,
-        description,
-        category,
-        status: status || "open",
-        createdAt: new Date()
-    };
-
-    issues.push(newIssue);
-
-    res.status(201).json(newIssue);
 };
 
-const updateIssue = (req, res) => {
-    const id = Number(req.params.id);
+const createIssue = async (req, res) => {
+    try {
+        const { title, description, category, status } = req.body || {};
 
-    const issue = issues.find((issue) => issue.id === id);
+        if (!title || !description) {
+            return res.status(400).json({
+                message: "Title and description are required"
+            });
+        }
 
-    if (!issue) {
-        return res.status(404).json({
-            message: "Issue not found"
+        const newIssue = await Issue.create({
+            title,
+            description,
+            category,
+            status
+        });
+
+        res.status(201).json(newIssue);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to create issue"
         });
     }
-
-    const { title, description, category, status } = req.body;
-
-    issue.title = title || issue.title;
-    issue.description = description || issue.description;
-    issue.category = category || issue.category;
-    issue.status = status || issue.status;
-
-    res.status(200).json(issue);
 };
 
-const deleteIssue = (req, res) => {
-    const id = Number(req.params.id);
+const updateIssue = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
 
-    const issue = issues.find((issue) => issue.id === id);
+        const issue = await Issue.findByPk(id);
 
-    if (!issue) {
-        return res.status(404).json({
-            message: "Issue not found"
+        if (!issue) {
+            return res.status(404).json({
+                message: "Issue not found"
+            });
+        }
+
+        const { title, description, category, status } = req.body || {};
+
+        await issue.update({
+            title: title || issue.title,
+            description: description || issue.description,
+            category: category || issue.category,
+            status: status || issue.status
+        });
+
+        res.status(200).json(issue);
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to update issue"
         });
     }
+};
 
-    issues = issues.filter((issue) => issue.id !== id);
+const deleteIssue = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
 
-    res.status(200).json({
-        message: "Issue deleted successfully"
-    });
+        const issue = await Issue.findByPk(id);
+
+        if (!issue) {
+            return res.status(404).json({
+                message: "Issue not found"
+            });
+        }
+
+        await issue.destroy();
+
+        res.status(200).json({
+            message: "Issue deleted successfully"
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to delete issue"
+        });
+    }
 };
 
 module.exports = {
